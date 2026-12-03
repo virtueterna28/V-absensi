@@ -1,7 +1,7 @@
 body {
     font-family: 'Inter', sans-serif;
     background-color: #f8fafc;
-    background-image: linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25)), url('https://raw.githubusercontent.com/virtueterna28/web/main/mentahan%20aset%20web/Beranda/coban%20talun%20veterna.png');
+    background-image: linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25)), url('https://res.cloudinary.com/oce0lebd/image/upload/v1796046357/ko-100kb.jpg');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
