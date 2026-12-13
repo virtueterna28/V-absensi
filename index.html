@@ -336,7 +336,7 @@
             "Wahyu Nur Arifianto"
         ];
 
-        // Class rosters are matched to the master list so attendance remains saved by student.
+        // Class and room rosters are matched to the master list so attendance remains saved by student.
         const classRoster = {
             "Engineering": `Abdul Aziz Abiyyu
 Achmad Abdul Fattah
@@ -432,17 +432,124 @@ Muhammad Hadil Ulya
 Muhammad Rasya Ibrahim Syachputra
 Muhammad Said Khotob
 Omar Maqil Ghaisani
-Rabbani Dzaki Ramadhan`.split('\n')
+Rabbani Dzaki Ramadhan`.split('\n'),
+            "Kamar B1": `Abdul Aziz Abiyyu
+Ah'naf Syauqi Erghoza
+Ahmad Dzakwan Alify Zayyin
+Bintang Putra Ramadan
+Ericko Sam Pramudana
+Fahim Aryan Zaki
+Ikhwan Setiawan
+Miqdad Akrami Azra
+Muhammad Dhaif Kusyu Nur Hakim
+Muhammad Dzaky Ammar`.split('\n'),
+            "Kamar B2": `Ahmad Dino Habibie
+Ahmad Hilmi Muzaki
+Almer Mahdy Irhab Fayyadh
+Arsyad Fajri Risam Rendra
+Daris Irsyad Fachri Ahmad
+M Rosydan Ahmad
+Muhammad Afzaal Fazl Naim
+Muhammad Fathur Rabbani
+Nabil Amru Andhara Hamid
+Najmir Zahran Karim
+Rafid Giri Wardana Jauhari`.split('\n'),
+            "Kamar B3": `Achmad Abdul Fattah
+Ahmad Alrazi Drachman
+Ajisaka Panji Nugroho
+Dzaky Ghaisan Susanto
+Faith Jadda Fillah
+Muhammad Dzaky Al Fajry
+Muhammad Haidar Faiz
+Muhammad Syamil Ibrahim
+Omar Maqil Ghaisani
+Ravi Kusuma Wardana
+Rayandi Airawan Sukmawardana
+Riffat Akmal Mokoginta
+M. Arhaburizqi Azzaky`.split('\n'),
+            "Kamar B4": `Ahnaf Dhiaurrahman
+Ghufron Waliyyuddin Saldi
+Hamzah Fauzan Aziz
+Hilal Akbar Laga Diputra
+Mohammad Shaffa Revolusi Akbar
+Muhammad Dzaki Nafil
+Muhammad Fatih Radeafala
+Muhammad Ghalib Luthfiansyah
+Muhammad Nadhif Anwar
+Muhammad Said Khotob
+Nafis Hasbi Ihsani
+Wahyu Nur Arifianto`.split('\n'),
+            "Kamar B5": `Akbar Faisal
+Athalah Hasan Al-ghifari
+Daffa' Hanif Amrullah
+Fahri Husaini Wahyudi
+Faiz Lutfi Zahwan
+Faris Ash Shiddiq
+Haikal Ilham Akbar
+Hanif Ibni Nizam
+Marhaenusa Rayhandriansyah
+Muhammad Isyan Aryasatya
+Nur Habibie Yusuf Ibrahim
+Radja Chesta Benisia
+Rafa Naufal Nashrullah`.split('\n'),
+            "Kamar B6": `Abdurrahman Mardiyanto
+Abhipraya Damas Okta Ardana
+Ahmad Althaf Rabbani
+Ahmad Irsyad Taqiy
+Attariq Haidar Rasyidin
+Hafizh Nur Raihan
+Ilham Bintang Yuar
+Liwa El Nashr Mubarok
+Muhammad Radithya Alvaro Arafat
+Muhammad Abiyyu Dhafran Ansori
+Muhammad Rasya Ibrahim Syachputra
+Muhandis Alfatihatul Quds
+Nafis Herza Imani Yusuf`.split('\n'),
+            "Kamar B7": `Ain Muyassar Yusuf
+Alfarabi Ibnu Biyansyah
+Alkiev Masyathir
+Arka Asyraf Rasyadan
+Azzam Tsaqib Junaed
+Hibatulloh Anas
+Muhammad Alif Muaffaq
+Muhammad Anis Muwaffaq Siddik
+Muhammad Denzel Abrisam
+Muhammad Khalid Assauri
+Rabbani Dzaki Ramadhan`.split('\n'),
+            "Kamar B8": `Farras Shiddiq Gusfa
+Hifzhan Eizzany Fahrudin
+Khenza Zurheim Muhammad Mulyono
+Khenzo Sudhies Muhammad Mulyono
+M Zein Yusuf
+Mandala Budhiana Putra
+Mochamad Fathir Bintang Ananta
+Muhammad Ahyan Rizky
+Muhammad Hadil Ulya
+Nabhan Fawwaz Mustofa
+Nabil Rouf Aditya
+Rizqullah Ilham Fathoni`.split('\n')
         };
         const normalizeName = name => name.trim().replace(/\s+/g, ' ').toLowerCase();
         const classStudentIds = Object.fromEntries(Object.entries(classRoster).map(([className, names]) => [
             className,
             names.map(name => rawStudentNames.findIndex(student => normalizeName(student) === normalizeName(name))).filter(idx => idx !== -1)
         ]));
+        const dormRoomByStudentId = new Map();
+        Object.entries(classStudentIds)
+            .filter(([className]) => className.startsWith('Kamar '))
+            .forEach(([roomName, studentIds]) => studentIds.forEach(studentId => {
+                if (!dormRoomByStudentId.has(studentId)) dormRoomByStudentId.set(studentId, roomName);
+            }));
         let activeClass = 'ALL';
-        const getCurrentStudentIds = () => activeClass === 'ALL'
-            ? rawStudentNames.map((_, idx) => idx)
-            : (classStudentIds[activeClass] || []);
+        const getCurrentStudentIds = () => {
+            if (activeClass === 'ALL') return rawStudentNames.map((_, idx) => idx);
+            if (activeClass === 'Asrama') {
+                return [...new Set(Object.entries(classStudentIds)
+                    .filter(([className]) => className.startsWith('Kamar '))
+                    .flatMap(([, ids]) => ids))];
+            }
+            return classStudentIds[activeClass] || [];
+        };
         const getActiveClassLabel = () => activeClass === 'ALL' ? 'Seluruh_Anggota' : activeClass;
 
         // State Management
@@ -533,11 +640,15 @@ Rabbani Dzaki Ramadhan`.split('\n')
 
         function renderClassTabs() {
             const tabs = document.getElementById('classTabs');
-            const classes = [['ALL', 'Seluruh Anggota'], ...Object.keys(classRoster).map(name => [name, name])];
+            const classes = [
+                ['ALL', 'Seluruh Anggota'],
+                ...Object.keys(classRoster).filter(name => !name.startsWith('Kamar ')).map(name => [name, name]),
+                ['Asrama', 'Asrama']
+            ];
             tabs.innerHTML = classes.map(([key, label]) => `
                 <button type="button" role="tab" aria-selected="${activeClass === key}" data-class="${key}"
                     class="class-tab ${activeClass === key ? 'is-active' : ''}">
-                    <i class="fa-solid ${key === 'ALL' ? 'fa-users' : 'fa-crown'}" aria-hidden="true"></i>${label}
+                    <i class="fa-solid ${key === 'ALL' ? 'fa-users' : key === 'Asrama' || key.startsWith('Kamar ') ? 'fa-bed' : 'fa-crown'}" aria-hidden="true"></i>${label}
                 </button>
             `).join('');
         }
@@ -584,6 +695,7 @@ Rabbani Dzaki Ramadhan`.split('\n')
             tableBody.innerHTML = '';
 
             let visibleCount = 0;
+            let lastRenderedRoom = '';
             const studentIds = getCurrentStudentIds();
 
             studentIds.forEach((idx, rowIndex) => {
@@ -599,6 +711,16 @@ Rabbani Dzaki Ramadhan`.split('\n')
                 }
 
                 if (matchName && matchStatus) {
+                    if (activeClass === 'Asrama') {
+                        const roomName = dormRoomByStudentId.get(idx);
+                        if (roomName && roomName !== lastRenderedRoom) {
+                            const roomRow = document.createElement('tr');
+                            roomRow.className = 'dorm-room-divider';
+                            roomRow.innerHTML = `<th colspan="4" scope="rowgroup">${escapeHtml(roomName)}</th>`;
+                            tableBody.appendChild(roomRow);
+                            lastRenderedRoom = roomName;
+                        }
+                    }
                     visibleCount++;
                     const tr = document.createElement('tr');
                     tr.className = "hover:bg-slate-50/80 transition-colors";
@@ -792,10 +914,20 @@ Rabbani Dzaki Ramadhan`.split('\n')
         // Export attendance data as an Excel-readable .xls file
         function exportToExcel() {
             const dayData = attendanceData[currentDate] || {};
+            let lastRoom = '';
             const rows = getCurrentStudentIds().map((idx, rowIndex) => {
                 const name = rawStudentNames[idx];
                 const item = dayData[idx] || { status: 'Hadir', reason: '' };
-                return `<tr><td>${rowIndex + 1}</td><td>${escapeHtml(name)}</td><td>${escapeHtml(item.status || 'Belum Diisi')}</td><td>${escapeHtml(item.reason || '-')}</td></tr>`;
+                const roomName = activeClass === 'Asrama' ? dormRoomByStudentId.get(idx) : '';
+                const roomHeading = roomName && roomName !== lastRoom
+                    ? `<tr><th colspan="4" style="text-align:left;background-color:#eee0b8;padding:8px">${escapeHtml(roomName)}</th></tr>`
+                    : '';
+                const roomGap = roomName && roomName !== lastRoom && lastRoom
+                    ? '<tr><td colspan="4" style="height:10px;border:0"></td></tr>'
+                    : '';
+                if (roomName) lastRoom = roomName;
+                const studentRow = `<tr><td>${rowIndex + 1}</td><td>${escapeHtml(name)}</td><td>${escapeHtml(item.status || 'Belum Diisi')}</td><td>${escapeHtml(item.reason || '-')}</td></tr>`;
+                return roomGap + roomHeading + studentRow;
             }).join('');
             const classTitle = activeClass === 'ALL' ? 'Seluruh Anggota' : activeClass;
             const workbook = `\uFEFF<html><head><meta charset="UTF-8"></head><body><table border="1"><tr><th colspan="4">Rekap Absensi ${escapeHtml(classTitle)} - ${escapeHtml(currentDate)}</th></tr><tr><th>No</th><th>Nama Siswa</th><th>Status Kehadiran</th><th>Alasan</th></tr>${rows}</table></body></html>`;
@@ -820,6 +952,29 @@ Rabbani Dzaki Ramadhan`.split('\n')
                 month: 'long',
                 day: 'numeric'
             });
+
+            if (activeClass === 'Asrama') {
+                let text = `📋 *REKAPITULASI KEHADIRAN - ASRAMA*\n`;
+                text += `📅 Hari/Tanggal: ${formattedDate}\n`;
+                text += `👥 Total Siswa: ${getCurrentStudentIds().length}\n`;
+                text += `------------------------------------\n\n`;
+
+                Object.entries(classStudentIds)
+                    .filter(([roomName]) => roomName.startsWith('Kamar '))
+                    .forEach(([roomName, studentIds]) => {
+                        text += `🛏️ *${roomName.toUpperCase()}*\n`;
+                        studentIds.forEach((idx, rowIndex) => {
+                            const item = dayData[idx] || { status: 'Hadir', reason: '' };
+                            const status = item.status || 'Belum Diisi';
+                            const reason = (status === 'Izin' || status === 'Sakit')
+                                ? (item.reason || 'Tanpa Keterangan')
+                                : '-';
+                            text += `${rowIndex + 1}. ${rawStudentNames[idx]} | ${status} | Keterangan: ${reason}\n`;
+                        });
+                        text += `\n`;
+                    });
+                return text;
+            }
 
             let hadirList = [];
             let izinList = [];
