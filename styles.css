@@ -120,6 +120,25 @@ body.royal-mode table thead tr {
     color: #463515 !important;
 }
 
+.dorm-room-divider th {
+    padding: 0.7rem 1rem 0.45rem;
+    color: #3730a3;
+    background: #eef2ff;
+    border-top: 3px solid #c7d2fe;
+    border-bottom: 1px solid #c7d2fe;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+body.royal-mode .dorm-room-divider th {
+    color: #463515;
+    background: #f5e6bb;
+    border-color: rgba(190, 144, 43, 0.45);
+}
+
 body.royal-mode table tbody tr:hover {
     background: rgba(244, 201, 93, 0.15) !important;
 }
